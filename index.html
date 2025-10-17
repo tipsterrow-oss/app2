@@ -1,0 +1,888 @@
+# SalesGym – Telefonvertrieb & IT‑Security Trainer (GitHub‑ready)
+
+**Stack:** Vite + React + TailwindCSS · framer‑motion · recharts · lucide‑react
+**Funktionen:** Dashboard · Training · Einwand‑Simulation · HEP‑Builder · IT‑Security‑Quiz · Voice Lab (Mock) · Coach (Mock) · Leaderboard · Profil
+**APIs (Stubs):** Speechace/Azure Speech (Sprachanalyse), OpenAI/Claude/Groq (Coach/Simulation)
+
+---
+
+## Projektstruktur
+
+```
+salesgym/
+├─ README.md
+├─ package.json
+├─ vite.config.ts
+├─ index.html
+├─ postcss.config.cjs
+├─ tailwind.config.cjs
+├─ tsconfig.json
+├─ .gitignore
+└─ src/
+   ├─ main.tsx
+   ├─ App.tsx
+   ├─ index.css
+   └─ lib/
+      └─ apiClient.ts
+```
+
+---
+
+## Quickstart
+
+```bash
+# 1) Repo klonen oder neuen Ordner erstellen
+# git clone <dein-repo-url> salesgym && cd salesgym
+
+# 2) Dateien wie unten anlegen (oder ZIP entpacken)
+
+# 3) Abhängigkeiten installieren
+npm install
+
+# 4) Dev-Server starten
+npm run dev
+
+# 5) Produktion bauen
+npm run build && npm run preview
+```
+
+---
+
+## Dateien
+
+### `package.json`
+
+```json
+{
+  "name": "salesgym",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "framer-motion": "^11.0.0",
+    "lucide-react": "^0.441.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.12.7"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.13",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.0"
+  }
+}
+```
+
+### `vite.config.ts`
+
+```ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+})
+```
+
+### `tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["src"]
+}
+```
+
+### `postcss.config.cjs`
+
+```js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+```
+
+### `tailwind.config.cjs`
+
+```js
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: [
+    './index.html',
+    './src/**/*.{ts,tsx}',
+  ],
+  theme: {
+    extend: {},
+  },
+  plugins: [],
+}
+```
+
+### `.gitignore`
+
+```gitignore
+node_modules
+.dist
+.build
+.DS_Store
+.env
+.env.local
+```
+
+### `index.html`
+
+```html
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SalesGym – Telefonvertrieb & IT‑Security</title>
+  </head>
+  <body class="bg-[#0b1220] text-slate-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+### `src/index.css`
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sg-primary: #2D9CDB;
+  --sg-dark: #333333;
+  --sg-yellow: #F2C94C;
+}
+
+body {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+```
+
+### `src/lib/apiClient.ts`
+
+```ts
+export const apiClient = {
+  async analyzeSpeech(blob: Blob) {
+    // TODO: Replace with Speechace/Azure Speech.
+    const clarity = Math.round(70 + Math.random() * 25)
+    const pace = Math.round(60 + Math.random() * 35)
+    const emphasis = Math.round(55 + Math.random() * 40)
+    const empathy = Math.round(50 + Math.random() * 45)
+    const overall = Math.round((clarity + pace + empathy) / 3)
+    return { clarity, pace, emphasis, empathy, overall }
+  },
+  async generateCoachTip(_: string) {
+    const tips = [
+      'Starte mit einem klaren Nutzen statt deiner Firma.',
+      'Spiegel Einwände kurz und frag dann präzise nach.',
+      'Nutze Stille: 1–2 Sekunden Pause nach Kernfragen.',
+      'HEP: Stärke deinen Hook mit einer Zahl (z. B. 68% weniger Phishing‑Klicks).',
+      'Proof konkretisieren: Mini‑Story statt generischer Referenz.',
+    ]
+    return tips[Math.floor(Math.random() * tips.length)]
+  },
+}
+```
+
+### `src/main.tsx`
+
+```tsx
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+)
+```
+
+### `src/App.tsx`
+
+```tsx
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import {
+  BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, LineChart, Line, CartesianGrid,
+} from 'recharts'
+import {
+  Phone, Trophy, Target, Shield, Mic, Pause, RefreshCcw, CheckCircle2, Award, Crown, Rocket, Sparkles,
+  Settings, User, BookOpen, Brain, Headphones, MessageSquare, ClipboardList, Swords, Home, ChevronRight, Share2,
+  HeartHandshake, Lock, ShieldAlert, BadgeCheck, Flame
+} from 'lucide-react'
+import { apiClient } from './lib/apiClient'
+
+const COLORS = {
+  primary: '#2D9CDB', dark: '#333333', yellow: '#F2C94C', bg: '#0b1220', card: '#0f172a', text: '#e2e8f0', subtle: '#94a3b8', success: '#22c55e', danger: '#ef4444'
+}
+
+const LEVELS = [
+  { title: 'Rookie', threshold: 0 },
+  { title: 'Challenger', threshold: 500 },
+  { title: 'Closer', threshold: 1200 },
+  { title: 'Sales Pro', threshold: 2500 },
+  { title: 'Sales Ace', threshold: 4000 },
+]
+
+const DAILY_MISSIONS = [
+  { id: 'dm1', text: "Führe 1 Einwand-Simulation zum Thema 'Wir haben schon einen Anbieter' durch.", xp: 80 },
+  { id: 'dm2', text: 'Erstelle 1 HEP-Pitch für Managed Services & sprich ihn laut vor.', xp: 60 },
+  { id: 'dm3', text: 'Bestehe das IT-Security Mini-Quiz mit ≥80%.', xp: 100 },
+]
+
+const SAMPLE_SCRIPTS = {
+  coldOpen: [
+    'Hi Frau/Herr {{Name}}, hier ist {{Ich}} von {{Firma}} – erwische ich Sie kurz?',
+    'Kurz zum Punkt: Wir helfen Mittelständlern dabei, Phishing-Risiken messbar zu senken – ohne Mehraufwand fürs Team.',
+    'Wenn ich in 30 Sekunden zeige, wie wir Klicks auf gefährliche Mails um 60–80% reduzieren, wäre ein 15‑Minuten‑Termin spannend?',
+  ],
+  objectionProvider: {
+    customer: 'Wir haben bereits einen Anbieter.',
+    best: [
+      'Verständlich – dürfen wir kurz checken, ob Sie bereits X & Y abgedeckt haben?',
+      'Viele Kunden behalten ihren Anbieter und nutzen uns für die Awareness‑Lücke: Simulierte Phishings + Mikrotrainings, die nachweisbar Verhalten ändern.',
+      'Wenn ich in 2 Minuten zeige, wie Ihr Klick‑Risiko heute aussieht, wäre ein kurzer Termin ok?',
+    ],
+  },
+}
+
+const ITSEC_QUIZ = [
+  { q: 'Welches Signal weist am ehesten auf eine Phishing‑Mail hin?', options: [
+      'Absenderdomain weicht leicht vom Firmennamen ab (z. B. pàyment.com)', 'Professionelles Firmenlogo', 'Korrekte Anrede', 'Signatur mit Telefonnummer'
+    ], answer: 0, explain: 'Typosquatting‑Domains sind klassisch für Phishing.' },
+  { q: 'Was beschreibt ein Penetration Test am besten?', options: [
+      'Automatisierter Portscan','Geplante, kontrollierte Simulation eines Angriffs mit Berichts- und Fix‑Empfehlungen','Firewall‑Update','ISO‑27001 Audit'
+    ], answer: 1, explain: 'Ein Pentest ist ein kontrollierter Angriff mit klaren Zielen und Nachbereitung.' },
+  { q: 'MFA hilft besonders gegen…', options: [ 'Zero‑Day Exploits','Credential‑Stuffing & gestohlene Passwörter','SQL‑Injection','DDoS' ], answer: 1, explain: 'MFA reduziert das Risiko gestohlener Passwörter erheblich.' },
+]
+
+const useLocalState = <T,>(key: string, initial: T) => {
+  const [val, setVal] = useState<T>(() => {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : initial } catch { return initial }
+  })
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(val)) } catch {} }, [key, val])
+  return [val, setVal] as const
+}
+
+function computeLevel(xp:number){
+  let levelIndex = 0
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].threshold) { levelIndex = i; break }
+  }
+  const level = levelIndex + 1
+  const title = LEVELS[levelIndex].title
+  const next = LEVELS[levelIndex + 1]?.threshold ?? LEVELS[levelIndex].threshold
+  const prev = LEVELS[levelIndex].threshold
+  const progress = next === prev ? 1 : (xp - prev) / (next - prev)
+  return { level, title, progress: Math.max(0, Math.min(1, progress)) }
+}
+
+function useGamification(){
+  const [xp, setXp] = useLocalState<number>('sg_xp', 120)
+  const [badges, setBadges] = useLocalState<string[]>('sg_badges', ['Kickoff'])
+  const [streak, setStreak] = useLocalState<number>('sg_streak', 1)
+  const [completedMissions, setCompletedMissions] = useLocalState<Record<string, boolean>>('sg_missions', {})
+  const { level, title, progress } = useMemo(() => computeLevel(xp), [xp])
+  const awardBadge = (name:string) => setBadges(b => b.includes(name) ? b : [...b, name])
+  const addXp = (amount:number, reason = '') => {
+    const before = computeLevel(xp)
+    setXp(x => x + amount)
+    const after = computeLevel(xp + amount)
+    if (after.level > before.level) awardBadge(`Level‑Up: ${after.title}`)
+    if (reason.includes('Einwand')) awardBadge('Einwandmeister')
+    if (reason.includes('HEP')) awardBadge('Script Ninja')
+  }
+  const completeMission = (id:string, xpGain:number) => {
+    if (completedMissions[id]) return
+    setCompletedMissions(m => ({...m, [id]: true}))
+    addXp(xpGain, 'Tagesmission')
+    awardBadge('Dranbleiber')
+  }
+  return { xp, level, title, progress, badges, streak, setStreak, addXp, awardBadge, completeMission, completedMissions }
+}
+
+function useRecorder(){
+  const [recording, setRecording] = useState(false)
+  const [lastBlob, setLastBlob] = useState<Blob|null>(null)
+  const mediaRef = useRef<MediaRecorder|null>(null)
+  const chunksRef = useRef<BlobPart[]>([])
+  useEffect(()=>()=>{ mediaRef.current?.stream.getTracks().forEach(t=>t.stop()) },[])
+  const start = async ()=>{
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const media = new MediaRecorder(stream)
+      mediaRef.current = media
+      chunksRef.current = []
+      media.ondataavailable = (e)=>{ chunksRef.current.push(e.data) }
+      media.onstop = ()=>{ const blob = new Blob(chunksRef.current, { type: 'audio/webm' }); setLastBlob(blob) }
+      media.start(); setRecording(true)
+    }catch{ alert('Mikrofonzugriff verweigert oder nicht verfügbar.') }
+  }
+  const stop = ()=>{ mediaRef.current?.stop(); mediaRef.current?.stream.getTracks().forEach(t=>t.stop()); setRecording(false) }
+  return { recording, lastBlob, start, stop }
+}
+
+const Card: React.FC<React.PropsWithChildren<{className?:string}>> = ({children, className=''}) => (
+  <div className={`rounded-2xl shadow-xl border border-slate-800 p-4 ${className}`} style={{background: COLORS.card}}>{children}</div>
+)
+const Tag: React.FC<React.PropsWithChildren> = ({children}) => (
+  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium border border-slate-600 text-slate-200">{children}</span>
+)
+const Button: React.FC<React.PropsWithChildren<{onClick?:()=>void, variant?:'primary'|'ghost'|'success'|'danger'|'yellow', icon?:any, className?:string, disabled?:boolean}>> = ({children, onClick, variant='primary', icon:Icon, className='', disabled})=>{
+  const base = 'px-4 py-2 rounded-2xl font-semibold flex items-center gap-2 transition-transform active:scale-[.98]'
+  const styles: Record<string,string> = {
+    primary: `bg-[${COLORS.primary}] text-white hover:opacity-90`,
+    ghost: `bg-transparent text-[${COLORS.text}] border border-slate-700 hover:bg-slate-800/40`,
+    success: `bg-[${COLORS.success}] text-white hover:opacity-90`,
+    danger: `bg-[${COLORS.danger}] text-white hover:opacity-90`,
+    yellow: `bg-[${COLORS.yellow}] text-black hover:opacity-90`,
+  }
+  const I = Icon
+  return <button disabled={disabled} onClick={onClick} className={`${base} ${styles[variant]} ${className} disabled:opacity-50`}>{I && <I size={18}/>} {children}</button>
+}
+const SectionTitle: React.FC<{icon:any, title:string, subtitle?:string}> = ({icon:Icon, title, subtitle}) => (
+  <div className="mb-3">
+    <div className="flex items-center gap-2 text-slate-200 text-lg font-bold"><Icon size={20}/> {title}</div>
+    {subtitle && <div className="text-slate-400 text-sm">{subtitle}</div>}
+  </div>
+)
+
+function Dashboard({gami, onNav}:{gami: ReturnType<typeof useGamification>, onNav:(k:string)=>void}){
+  const todayMission = DAILY_MISSIONS[(new Date().getDate()) % DAILY_MISSIONS.length]
+  return (
+    <div className="grid lg:grid-cols-3 gap-4">
+      <Card className="lg:col-span-2">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-2xl font-extrabold text-slate-100 flex items-center gap-2"><Crown className="text-yellow-400"/> Willkommen im SalesGym</h2>
+            <p className="text-slate-400">Du bist auf <b>Level {gami.level} – {gami.title}</b>. Weiter so! 🔥</p>
+          </div>
+          <Tag><Flame className="text-orange-400"/> Streak: {gami.streak} Tage</Tag>
+        </div>
+        <div className="mt-4">
+          <div className="text-xs text-slate-400 mb-1">XP bis zum nächsten Level</div>
+          <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-full bg-sky-500" style={{width: `${Math.round(gami.progress*100)}%`}}/>
+          </div>
+          <div className="text-right text-slate-400 text-xs mt-1">{Math.round(gami.progress*100)}%</div>
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3 mt-6">
+          {[
+            {label:'Training starten', icon:Headphones, nav:'training'},
+            {label:'Cold‑Call Simulation', icon:Phone, nav:'simulation'},
+            {label:'HEP‑Builder', icon:ClipboardList, nav:'hep'},
+          ].map(i=> (
+            <Button key={i.nav} onClick={()=>onNav(i.nav)} icon={i.icon} className="justify-center" variant="ghost">{i.label}</Button>
+          ))}
+        </div>
+      </Card>
+      <Card>
+        <SectionTitle icon={Target} title="Tagesmission" subtitle="Kleiner Schritt, großer Effekt"/>
+        <p className="text-slate-300 text-sm">{todayMission.text}</p>
+        <div className="flex items-center gap-2 mt-3">
+          <Button icon={CheckCircle2} onClick={()=>gami.completeMission(todayMission.id, todayMission.xp)} variant="success">Abschließen (+{todayMission.xp} XP)</Button>
+          <Button icon={ChevronRight} onClick={()=>onNav('challenges')} variant="ghost">Zu Challenges</Button>
+        </div>
+      </Card>
+      <Card className="lg:col-span-3">
+        <SectionTitle icon={Trophy} title="Badges & Meilensteine"/>
+        <div className="flex gap-2 flex-wrap">
+          {gami.badges.map((b,i)=> (
+            <Tag key={i}><Award className="text-yellow-400"/> {b}</Tag>
+          ))}
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+function Training({onStartObjection, onOpenScript, onOpenITSec, onOpenVoice}:{onStartObjection:()=>void, onOpenScript:()=>void, onOpenITSec:()=>void, onOpenVoice:()=>void}){
+  const ModuleCard: React.FC<{icon:any, title:string, desc:string, cta:React.ReactNode}> = ({icon:Icon, title, desc, cta}) => (
+    <Card>
+      <div className="flex items-start gap-3">
+        <div className="p-3 rounded-2xl bg-slate-800"><Icon className="text-sky-400"/></div>
+        <div>
+          <div className="text-slate-100 font-bold">{title}</div>
+          <div className="text-slate-400 text-sm">{desc}</div>
+          <div className="mt-3 flex gap-2 flex-wrap">{cta}</div>
+        </div>
+      </div>
+    </Card>
+  )
+
+  return (
+    <div className="grid lg:grid-cols-2 gap-4">
+      <ModuleCard icon={Brain} title="Mindset & Stimme" desc="Mentale Stärke, Atmung, Pausen & Tonführung für Vertrauen am Telefon." cta={<Button icon={Mic} variant="ghost" onClick={onOpenVoice}>Stimmübung</Button>}/>
+      <ModuleCard icon={BookOpen} title="Skriptaufbau" desc="Leitfäden für Kaltakquise & Terminsetting. Öffne, navigiere, lande den nächsten Schritt." cta={<Button icon={ClipboardList} variant="ghost" onClick={onOpenScript}>Templates</Button>}/>
+      <ModuleCard icon={Swords} title="Einwandbehandlung" desc="Interaktive Dialoge zu Klassikern wie 'Kein Bedarf', 'Schon Anbieter', 'Schicken Sie Infos'." cta={<Button icon={MessageSquare} variant="ghost" onClick={onStartObjection}>Simulation starten</Button>}/>
+      <ModuleCard icon={Shield} title="IT‑Security Basics" desc="Awareness, Phishing, MFA, Pentest, Managed Services – kompakt für Sales." cta={<Button icon={ShieldAlert} variant="ghost" onClick={onOpenITSec}>Lernen & Quiz</Button>}/>
+    </div>
+  )
+}
+
+function ObjectionSim({gami}:{gami: ReturnType<typeof useGamification>}){
+  const [phase, setPhase] = useState<'intro'|'run'>('intro')
+  const [transcript, setTranscript] = useState<{who:'you'|'coach'|'customer', text:string}[]>([])
+  const scenarios = [
+    { id:'provider', label:'Wir haben schon einen Anbieter', customer: SAMPLE_SCRIPTS.objectionProvider.customer, expected: SAMPLE_SCRIPTS.objectionProvider.best },
+    { id:'noNeed', label:'Kein Bedarf', customer: 'Kein Bedarf, danke.', expected: ['Total fair – darf ich kurz testen, ob wir überhaupt relevant sind?','Viele Teams merken erst in simulierten Phishings, wo\'s hakt.','Wenn’s irrelevant ist, bin ich in 30 Sekunden wieder weg – ok?'] },
+    { id:'sendInfo', label:'Schicken Sie Infos', customer: 'Schicken Sie mir bitte Unterlagen.', expected: ['Gern – damit es nicht Spam wird: Wonach entscheiden Sie intern?','2 Zeilen Kontext + 1 Use‑Case – dann passt\'s meist.','Wenn ein 10‑Minuten‑Walkthrough hilft, suche ich 2 Slots vor – ok?'] },
+  ] as const
+  const [scenario, setScenario] = useState(scenarios[0])
+  const push = (who:'you'|'coach'|'customer', text:string)=> setTranscript(t => [...t, {who, text}])
+  const score = useMemo(()=>{ const txt = transcript.filter(t=>t.who==='you').map(t=>t.text.toLowerCase()).join(' '); let pts=0; ['versteh','kurz','check','termin','relevant','zeigen','risiko','minuten','ok'].forEach(k=>{ if(txt.includes(k)) pts+=10 }) ; return Math.min(100, 40+pts) }, [transcript])
+  const start = ()=>{ setTranscript([]); push('customer', scenario.customer); setPhase('run') }
+  const reply = (text:string)=>{ push('you', text); const idx = transcript.filter(t=>t.who==='you').length; push('coach', scenario.expected[idx] || 'Gute Spur – kurz halten, Nutzen + nächster Schritt.') }
+  return (
+    <Card>
+      <SectionTitle icon={MessageSquare} title="Einwand‑Simulation" subtitle="Antworte kurz, empathisch, mit Next Step"/>
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="md:w-1/3 space-y-2">
+          <div className="text-slate-300 text-sm">Szenario</div>
+          <select value={scenario.id} onChange={(e)=>setScenario(scenarios.find(s=>s.id===e.target.value)!)} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+            {scenarios.map(s=> <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+          <Button icon={Phone} onClick={start}>Start</Button>
+          {phase==='run' && <div className="text-slate-400 text-xs">Tipp: Spiegeln, Nutzen, Next Step.</div>}
+        </div>
+        <div className="flex-1">
+          <div className="h-56 overflow-y-auto bg-slate-900/40 rounded-xl p-3 space-y-2 border border-slate-800">
+            {transcript.map((t,i)=> (
+              <div key={i} className={`text-sm ${t.who==='you' ? 'text-sky-300' : t.who==='coach' ? 'text-yellow-300' : 'text-slate-300'}`}>
+                <b className="mr-1">{t.who==='you'?'Du':t.who==='coach'?'Coach':'Kunde'}:</b> {t.text}
+              </div>
+            ))}
+          </div>
+          {phase==='run' && (
+            <div className="mt-3 flex gap-2 flex-wrap">
+              {scenario.expected.map((opt,i)=> (
+                <Button key={i} variant="ghost" onClick={()=>reply(opt)}>{opt}</Button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="md:w-1/4 space-y-2">
+          <div className="text-slate-300 text-sm">Score (Struktur‑Fit)</div>
+          <div className="text-3xl font-extrabold text-sky-400">{score}/100</div>
+          <Button icon={BadgeCheck} variant="success" onClick={()=>gami.addXp(50, 'Einwand Simulation')}>XP abholen (+50)</Button>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function HEPBuilder({gami}:{gami: ReturnType<typeof useGamification>}){
+  const [hook, setHook] = useLocalState('sg_hep_hook', 'Kurz zum Punkt: Wir senken Phishing‑Klicks um 60–80% – ohne Mehraufwand fürs Team.')
+  const [emotion, setEmotion] = useLocalState('sg_hep_emotion', 'Sicheres Gefühl statt Bauchschmerzen bei jeder Mail – Teams handeln souverän.')
+  const [proof, setProof] = useLocalState('sg_hep_proof', 'Bei Müller GmbH sanken Klicks nach 8 Wochen Trainings um 72%.')
+  const out = `${hook}\n\nWarum es zählt: ${emotion}\n\nBeweis: ${proof}\n\nNächster Schritt: 15‑Minuten‑Termin nächste Woche?`
+  return (
+    <Card>
+      <SectionTitle icon={ClipboardList} title="HEP‑Technik Builder" subtitle="Hook – Emotion – Proof"/>
+      <div className="grid md:grid-cols-3 gap-3">
+        <div>
+          <div className="text-slate-300 text-sm mb-1">Hook</div>
+          <textarea value={hook} onChange={e=>setHook(e.target.value)} rows={4} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"/>
+        </div>
+        <div>
+          <div className="text-slate-300 text-sm mb-1">Emotion</div>
+          <textarea value={emotion} onChange={e=>setEmotion(e.target.value)} rows={4} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"/>
+        </div>
+        <div>
+          <div className="text-slate-300 text-sm mb-1">Proof</div>
+          <textarea value={proof} onChange={e=>setProof(e.target.value)} rows={4} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2"/>
+        </div>
+      </div>
+      <div className="mt-4">
+        <div className="text-slate-300 text-sm mb-1">Dein Pitch</div>
+        <textarea readOnly value={out} rows={5} className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-slate-200"/>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <Button icon={BadgeCheck} variant="success" onClick={()=>gami.addXp(40, 'HEP Pitch')}>XP sichern (+40)</Button>
+        <ShareButton text={() => `Mein SalesGym HEP‑Pitch:\n\n${out}`}/>
+      </div>
+    </Card>
+  )
+}
+
+function VoiceLab({gami}:{gami: ReturnType<typeof useGamification>}){
+  const rec = useRecorder()
+  const [result, setResult] = useState<{overall:number, clarity:number, pace:number, emphasis:number, empathy:number}|null>(null)
+  const analyze = async ()=>{
+    if(!rec.lastBlob) return alert('Bitte zuerst aufnehmen.')
+    const r = await apiClient.analyzeSpeech(rec.lastBlob)
+    setResult(r); gami.addXp(30, 'Voice Training')
+  }
+  return (
+    <Card>
+      <SectionTitle icon={Mic} title="Stimme & Sprachfluss" subtitle="Aufnehmen – Feedback – verbessern"/>
+      <div className="flex items-center gap-2">
+        {!rec.recording ? <Button icon={Mic} onClick={rec.start}>Aufnehmen</Button> : <Button icon={Pause} variant="yellow" onClick={rec.stop}>Stopp</Button>}
+        <Button icon={RefreshCcw} variant="ghost" onClick={()=>location.reload()}>Reset</Button>
+        <Button icon={BadgeCheck} variant="success" onClick={analyze} disabled={!rec.lastBlob}>Analysieren</Button>
+      </div>
+      {result && (
+        <div className="grid md:grid-cols-4 gap-3 mt-4">
+          {[
+            {k:'overall', label:'Gesamt'},
+            {k:'clarity', label:'Klarheit'},
+            {k:'pace', label:'Tempo'},
+            {k:'empathy', label:'Empathie'},
+          ].map((m:any) => (
+            <Card key={m.k} className="p-3">
+              <div className="text-slate-400 text-xs">{m.label}</div>
+              <div className="text-2xl font-extrabold text-sky-400">{(result as any)[m.k]}</div>
+            </Card>
+          ))}
+        </div>
+      )}
+      <div className="text-slate-400 text-xs mt-3">Hinweis: Echtzeit‑Analyse via Speechace / Azure Speech ist in diesem MVP simuliert.</div>
+    </Card>
+  )
+}
+
+function ITSecurity({gami}:{gami: ReturnType<typeof useGamification>}){
+  const [step, setStep] = useState(0)
+  const [score, setScore] = useState(0)
+  const [done, setDone] = useState(false)
+  const tryAnswer = (i:number)=>{
+    if(done) return
+    const correct = ITSEC_QUIZ[step].answer === i
+    if(correct) { setScore(s=>s+1); gami.addXp(20, 'IT‑Sec Quiz') }
+    if(step+1 === ITSEC_QUIZ.length){ setDone(true) } else setStep(step+1)
+  }
+  return (
+    <Card>
+      <SectionTitle icon={Shield} title="IT‑Security Basics" subtitle="Was Sales wissen muss – ohne Buzzwords"/>
+      <ul className="text-slate-300 text-sm list-disc ml-5 mb-4">
+        <li>Phishing ist #1 Angriffsvektor – Awareness + simulierte Angriffe ändern Verhalten.</li>
+        <li>MFA reduziert Passwort‑Risiken signifikant; überall durchziehen.</li>
+        <li>Pentest = geplanter, kontrollierter Angriff mit Maßnahmenplan.</li>
+        <li>Managed Services: kontinuierliche Überwachung, Patching, Response.</li>
+      </ul>
+      {!done ? (
+        <div>
+          <div className="text-slate-200 font-semibold mb-2">Quiz: {ITSEC_QUIZ[step].q}</div>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {ITSEC_QUIZ[step].options.map((o,i)=> (
+              <button key={i} onClick={()=>tryAnswer(i)} className="text-left bg-slate-900 border border-slate-700 hover:border-sky-500 rounded-xl p-3 text-slate-200">
+                {o}
+              </button>
+            ))}
+          </div>
+          <div className="text-slate-400 text-xs mt-2">Tipp: {ITSEC_QUIZ[step].explain}</div>
+        </div>
+      ) : (
+        <div className="text-center">
+          <div className="text-3xl font-extrabold text-sky-400 mb-2">{score}/{ITSEC_QUIZ.length} richtig</div>
+          <div className="text-slate-300">{score/ITSEC_QUIZ.length >= .8 ? 'Stark!' : 'Gut – noch 1 Runde üben.'}</div>
+        </div>
+      )}
+    </Card>
+  )
+}
+
+function Leaderboard(){
+  const youXp = Number(JSON.parse(localStorage.getItem('sg_xp')||'120'))
+  const data = [
+    { name: 'Lena', xp: 1820, title: 'Closer' },
+    { name: 'Max', xp: 1540, title: 'Challenger' },
+    { name: 'Du', xp: youXp, title: computeLevel(youXp).title },
+  ]
+  return (
+    <Card>
+      <SectionTitle icon={Crown} title="Leaderboard" subtitle="Lokal (MVP) – Supabase Realtime später"/>
+      <div className="grid md:grid-cols-3 gap-3">
+        {data.map((u,i)=> (
+          <Card key={i} className="p-3">
+            <div className="text-slate-300">#{i+1} {u.name}</div>
+            <div className="text-slate-100 font-bold">{u.title}</div>
+            <div className="text-sky-400">{u.xp} XP</div>
+          </Card>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function Scripts(){
+  return (
+    <Card>
+      <SectionTitle icon={BookOpen} title="Skript‑Vorlagen" subtitle="Kaltakquise & Terminsetting"/>
+      <div className="space-y-3">
+        <div>
+          <div className="text-slate-300 text-sm mb-1">Opener</div>
+          <pre className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-slate-200 whitespace-pre-wrap">{SAMPLE_SCRIPTS.coldOpen.join('\n')}</pre>
+        </div>
+        <div>
+          <div className="text-slate-300 text-sm mb-1">Einwand: Schon Anbieter</div>
+          <pre className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-slate-200 whitespace-pre-wrap">Kunde: {SAMPLE_SCRIPTS.objectionProvider.customer}\n\nAntwort‑Optionen:\n- {SAMPLE_SCRIPTS.objectionProvider.best[0]}\n- {SAMPLE_SCRIPTS.objectionProvider.best[1]}\n- {SAMPLE_SCRIPTS.objectionProvider.best[2]}</pre>
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+function Challenges(){
+  const items = [
+    { icon:Phone, title:'Cold Call Rookie', xp:80, desc:'Starte 1 Simulation & erziele ≥70 Punkte.' },
+    { icon:Swords, title:'Einwandmeister', xp:120, desc:'Behandle 3 Einwände in Folge ohne Abbruch.' },
+    { icon:ClipboardList, title:'HEP Ninja', xp:60, desc:'Erstelle 2 HEP‑Pitches & teile 1.' },
+  ]
+  return (
+    <Card>
+      <SectionTitle icon={Target} title="Challenges" subtitle="Kurze Missionen – große Wirkung"/>
+      <div className="grid md:grid-cols-3 gap-3">
+        {items.map((c,i)=> (
+          <Card key={i} className="p-3">
+            <div className="flex items-center gap-2 text-slate-100 font-bold"><c.icon/> {c.title}</div>
+            <div className="text-slate-400 text-sm">{c.desc}</div>
+            <div className="mt-2 text-sky-400 font-semibold">+{c.xp} XP</div>
+          </Card>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function Coach(){
+  const [input, setInput] = useState('')
+  const [tip, setTip] = useState('')
+  const ask = async ()=>{ const t = await apiClient.generateCoachTip(input); setTip(t) }
+  return (
+    <Card>
+      <SectionTitle icon={HeartHandshake} title="KI‑Coach" subtitle="Frag: 'Wie verbessere ich meinen Pitch?'"/>
+      <div className="flex gap-2">
+        <input value={input} onChange={e=>setInput(e.target.value)} placeholder="Deine Frage…" className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3"/>
+        <Button onClick={ask}>Tipp holen</Button>
+      </div>
+      {tip && <div className="mt-3 p-3 bg-slate-900 border border-slate-800 rounded-xl text-slate-200">{tip}</div>}
+      <div className="text-slate-400 text-xs mt-2">Hinweis: Ersetze Stub durch OpenAI/Claude/Groq API.</div>
+    </Card>
+  )
+}
+
+function Profile({gami}:{gami: ReturnType<typeof useGamification>}){
+  const weekly = [ { day: 'Mo', min: 12 }, { day: 'Di', min: 15 }, { day: 'Mi', min: 10 }, { day: 'Do', min: 20 }, { day: 'Fr', min: 18 }, { day: 'Sa', min: 8 }, { day: 'So', min: 0 } ]
+  const history = [ { label: 'W1', xp: 200 }, { label: 'W2', xp: 360 }, { label: 'W3', xp: 540 }, { label: 'W4', xp: gami.xp } ]
+  return (
+    <div className="grid lg:grid-cols-2 gap-4">
+      <Card>
+        <SectionTitle icon={User} title="Dein Profil"/>
+        <div className="flex items-center gap-3">
+          <div className="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-2xl">🧠</div>
+          <div>
+            <div className="text-slate-100 font-bold">Level {gami.level} – {gami.title}</div>
+            <div className="text-slate-400 text-sm">{gami.xp} XP</div>
+          </div>
+        </div>
+        <div className="mt-4">
+          <div className="text-slate-400 text-xs mb-1">Ziel: Tägliche Übungszeit 15 Minuten</div>
+          <div className="h-3 w-full bg-slate-800 rounded-full overflow-hidden">
+            <div className="h-full bg-amber-400" style={{width: `${(15/20)*100}%`}}/>
+          </div>
+        </div>
+      </Card>
+      <Card>
+        <SectionTitle icon={Rocket} title="Wöchentliche Übung (Minuten)"/>
+        <div className="h-40">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={weekly}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#243b53" />
+              <XAxis dataKey="day" stroke="#94a3b8"/>
+              <YAxis stroke="#94a3b8"/>
+              <Tooltip contentStyle={{background:'#0b1220', border:'1px solid #334155', color:'#e2e8f0'}}/>
+              <Bar dataKey="min" fill={COLORS.primary} radius={[8,8,0,0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+      <Card className="lg:col-span-2">
+        <SectionTitle icon={Trophy} title="XP Verlauf"/>
+        <div className="h-48">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={history}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#243b53" />
+              <XAxis dataKey="label" stroke="#94a3b8"/>
+              <YAxis stroke="#94a3b8"/>
+              <Tooltip contentStyle={{background:'#0b1220', border:'1px solid #334155', color:'#e2e8f0'}}/>
+              <Line type="monotone" dataKey="xp" stroke={COLORS.yellow} strokeWidth={3} dot={{r:3}} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+function NavItem({icon:Icon, label, active, onClick}:{icon:any, label:string, active:boolean, onClick:()=>void}){
+  return (
+    <button onClick={onClick} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm w-full text-left ${active? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/50'}`}>
+      <Icon size={18}/> {label}
+    </button>
+  )
+}
+
+const routes = [
+  { key: 'dashboard', label:'Dashboard', icon:Home },
+  { key: 'training', label:'Training', icon:Headphones },
+  { key: 'simulation', label:'Simulation', icon:Phone },
+  { key: 'hep', label:'HEP', icon:ClipboardList },
+  { key: 'itsec', label:'IT‑Security', icon:Shield },
+  { key: 'challenges', label:'Challenges', icon:Target },
+  { key: 'leaderboard', label:'Leaderboard', icon:Crown },
+  { key: 'scripts', label:'Skripte', icon:BookOpen },
+  { key: 'voice', label:'Voice Lab', icon:Mic },
+  { key: 'coach', label:'Coach', icon:HeartHandshake },
+  { key: 'profile', label:'Profil', icon:User },
+] as const
+
+function ShareButton({ text }:{ text: string | (()=>string) }){
+  const onShare = async ()=>{
+    const payload = { title: 'Mein SalesGym Fortschritt', text: typeof text === 'function' ? text() : text, url: location.href }
+    if (navigator.share) { try { await navigator.share(payload) } catch {} }
+    else { await navigator.clipboard.writeText(`${payload.title}\n\n${payload.text}\n${payload.url}`); alert('Kopiert! Jetzt z. B. auf LinkedIn teilen.') }
+  }
+  return <Button icon={Share2} variant="ghost" onClick={onShare}>Teilen</Button>
+}
+
+export default function App(){
+  const gami = useGamification()
+  const [route, setRoute] = useLocalState<'dashboard'|typeof routes[number]['key']>('sg_route', 'dashboard')
+  useEffect(()=>{
+    document.body.style.background = COLORS.bg
+    document.body.style.color = COLORS.text
+  },[])
+  return (
+    <div className="min-h-screen">
+      <div className="sticky top-0 z-20 backdrop-blur bg-slate-900/60 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-2xl flex items-center justify-center" style={{background: COLORS.primary}}>
+              <Lock className="text-black"/>
+            </div>
+            <div>
+              <div className="text-slate-100 font-extrabold leading-none">SalesGym</div>
+              <div className="text-[11px] text-slate-400 -mt-0.5">Telefonvertrieb & IT‑Security Trainer</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Tag><Sparkles className="text-sky-400"/> Level {gami.level} – {gami.title}</Tag>
+            <Tag><Trophy className="text-yellow-400"/> {gami.xp} XP</Tag>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-6 grid lg:grid-cols-[240px_1fr] gap-4">
+        <Card>
+          <div className="text-slate-400 text-xs mb-2">Navigation</div>
+          <div className="grid gap-1">
+            {routes.map(r => (
+              <NavItem key={r.key} icon={r.icon} label={r.label} active={route===r.key} onClick={()=>setRoute(r.key as any)}/>
+            ))}
+          </div>
+          <div className="mt-4"><ShareButton text={`Ich trainiere gerade im SalesGym (Level ${gami.level})!`} /></div>
+        </Card>
+
+        <div className="space-y-4">
+          {route === 'dashboard' && <Dashboard gami={gami} onNav={setRoute as any} />}
+          {route === 'training' && <Training onStartObjection={()=>setRoute('simulation' as any)} onOpenScript={()=>setRoute('scripts' as any)} onOpenITSec={()=>setRoute('itsec' as any)} onOpenVoice={()=>setRoute('voice' as any)} />}
+          {route === 'simulation' && <ObjectionSim gami={gami}/>}
+          {route === 'hep' && <HEPBuilder gami={gami}/>}
+          {route === 'itsec' && <ITSecurity gami={gami}/>}
+          {route === 'challenges' && <Challenges/>}
+          {route === 'leaderboard' && <Leaderboard/>}
+          {route === 'scripts' && <Scripts/>}
+          {route === 'voice' && <VoiceLab gami={gami}/>}
+          {route === 'coach' && <Coach/>}
+          {route === 'profile' && <Profile gami={gami}/>}
+        </div>
+      </div>
+
+      <div className="text-center text-slate-500 text-xs py-6">
+        © {new Date().getFullYear()} SalesGym • Farben: Blau {COLORS.primary}, Dunkelgrau {COLORS.dark}, Akzent Gelb {COLORS.yellow}
+      </div>
+    </div>
+  )
+}
+```
+
+### `README.md`
+
+````md
+# SalesGym – Telefonvertrieb & IT‑Security Trainer
+
+Ein gamifiziertes Trainings‑MVP für Telefonvertrieb mit IT‑Security‑Fokus (Awareness, Pentest, Managed Services).
+
+## Features
+- Dashboard, XP/Level, Badges, Tagesmissionen
+- Training: Mindset & Stimme, Skriptaufbau, Einwandbehandlung, IT‑Security Basics
+- Simulationen: Einwand‑Dialoge mit Score & XP
+- HEP‑Builder: Hook‑Emotion‑Proof Pitch mit Sharing
+- Voice Lab (Mock): Aufnahme + simulierte Sprachanalyse (Speechace/Azure später)
+- Coach (Mock): KI‑Tipp (LLM später)
+- Leaderboard (lokal), Profil mit Charts (recharts)
+
+## Stack
+Vite + React + TailwindCSS · framer‑motion · recharts · lucide‑react
+
+## Setup
+```bash
+npm install
+npm run dev
+````
+
+## Build
+
+```bash
+npm run build && npm run preview
+```
+
+## API‑Integrationen (TODO)
+
+* **Speechace/Azure Speech**: `src/lib/apiClient.ts > analyzeSpeech`
+* **OpenAI/Claude/Groq**: `src/lib/apiClient.ts > generateCoachTip`
+* **Supabase/Firebase**: Auth, Leaderboard, Persistenz (optional)
+
+## Lizenz
+
+MIT
+
+```
+
+---
+
+> ✅ Kopiere den gesamten Ordner **salesgym/** in dein GitHub‑Repo.  
+> Optional: Passe `package.json` Versionen an, wenn du andere Node‑Versionen verwendest.
+
+```
